@@ -1,0 +1,78 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="p-2">
+
+  <div class="row g-2 mb-2">
+
+    <div class="col-6">
+      <select class="form-control form-control-sm" formControlName="brandId" (change)="onBrandChange($event)">
+
+        <option value="">Selecciona marca</option>
+
+        @for (brand of brands; track brand.id) {
+        <option [value]="brand.id">{{ brand.name }}</option>
+        }
+
+      </select>
+    </div>
+
+    <div class="col-6">
+      <select class="form-control form-control-sm" formControlName="modelId">
+
+        <option value="">Selecciona modelo</option>
+
+        @for (model of models; track model.id) {
+        <option [value]="model.id" [disabled]="isUsedModel(model.id)">
+
+          {{ model.name }}
+          @if (isUsedModel(model.id)) {
+          (ya usado)
+          }
+
+        </option>
+        }
+
+      </select>
+      
+    </div>
+
+  </div>
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <input class="form-control form-control-sm" formControlName="licensePlate" placeholder="Matrícula" />
+    </div>
+    <div class="col-6">
+      <input class="form-control form-control-sm" formControlName="color" placeholder="Color" />
+    </div>
+  </div>
+
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <input class="form-control form-control-sm" type="number" formControlName="price" placeholder="Precio" />
+    </div>
+    <div class="col-6">
+      <input class="form-control form-control-sm" type="number" formControlName="mileage" placeholder="Kilómetros" />
+    </div>
+  </div>
+
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <input class="form-control form-control-sm" type="number" formControlName="manufactureYear" placeholder="Año" />
+    </div>
+    <div class="col-6">
+      <input class="form-control form-control-sm" type="date" formControlName="registrationDate" />
+    </div>
+  </div>
+
+  <textarea class="form-control form-control-sm mb-2" formControlName="description" placeholder="Descripción" rows="2">
+  </textarea>
+
+  <input class="form-control form-control-sm mb-2" formControlName="imageUrl" placeholder="URL de imagen" />
+
+  <button type="submit" class="btn btn-primary btn-sm w-100" [disabled]="saving || form.invalid">
+    {{ saving ? 'Guardando…' : 'Guardar' }}
+  </button>
+</form>
+@if (isUsedModel(form.get('modelId')?.value)) {
+<div class="text-danger small mt-1">
+  Ya existe un coche con esta marca y modelo
+</div>
+}

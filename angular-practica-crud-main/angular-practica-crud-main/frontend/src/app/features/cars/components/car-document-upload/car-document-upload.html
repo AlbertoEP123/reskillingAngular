@@ -1,0 +1,16 @@
+<div class="card shadow-sm p-3">
+
+  <h6 class="fw-bold mb-3">Adjuntar documento</h6>
+
+  <form [formGroup]="form">
+
+    <input class="form-control form-control-sm mb-2" formControlName="typeFileUpload" placeholder="Tipo de archivo" />
+
+  </form>
+  <input type="file" class="form-control mb-3" (change)="onFileSelected($event)" />
+
+  <button class="btn btn-outline-primary w-100" (click)="submit()">
+    Subir documento
+  </button>
+
+</div>

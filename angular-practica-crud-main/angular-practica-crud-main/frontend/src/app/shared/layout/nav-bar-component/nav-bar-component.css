@@ -1,0 +1,16 @@
+.main-content-container {
+  padding-top: 2rem;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.brand-btn {
+  border: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  transition: all 0.2s;
+}
+
+.brand-btn:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+}

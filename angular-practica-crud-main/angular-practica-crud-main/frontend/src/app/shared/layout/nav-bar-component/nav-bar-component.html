@@ -1,0 +1,97 @@
+<nav class="navbar sticky-top bg-white shadow py-3 border-bottom" style="z-index: 1030;">
+
+  <div class="container d-flex flex-column align-items-center gap-2">
+
+    <div class="text-center">
+      <div class="d-inline-block p-2 rounded">
+        <img src="logoCochePng.png" style="height: 120px; width: auto;">
+      </div>
+      <h2 class="fw-bold" style="letter-spacing: -0.5px;">Catálogo de coches</h2>
+    </div>
+
+    <section class="d-flex align-items-center gap-3 flex-nowrap justify-content-center mt-2">
+      <aside>
+        <a (click)="logOut()" class="btn btn-outline-dark rounded-pill px-4">Login</a>
+      </aside>
+
+      <div class="dropdown">
+        <button class="btn btn-outline-dark dropdown-toggle rounded-pill px-4" type="button" data-bs-toggle="dropdown">
+          Marcas
+        </button>
+
+        <ul class="dropdown-menu shadow-lg p-3 border-0 mt-2">
+          @for (
+          brand of [
+          { id: 'brand-1', name: 'Toyota' },
+          { id: 'brand-2', name: 'Ford' },
+          { id: 'brand-3', name: 'Honda' },
+          { id: 'brand-4', name: 'BMW' },
+          { id: 'brand-5', name: 'Mercedes-Benz' },
+          { id: 'brand-6', name: 'Chevrolet' },
+          { id: 'brand-7', name: 'Nissan' },
+          { id: 'brand-8', name: 'Audi' },
+          { id: 'brand-9', name: 'Hyundai' },
+          { id: 'brand-10', name: 'Kia' }
+          ];
+          track brand.id
+          ) {
+          <li>
+            <div class="form-check py-1">
+              <input class="form-check-input" type="radio" name="brand" [id]="brand.id"
+                (change)="onBrandChange(brand)" />
+              <label class="form-check-label fw-medium" [for]="brand.id">
+                {{ brand.name }}
+              </label>
+            </div>
+          </li>
+          }
+        </ul>
+      </div>
+
+      <div class="dropdown">
+        <button class="btn btn-outline-dark dropdown-toggle rounded-pill px-4" type="button" data-bs-toggle="dropdown"
+          (click)="models().length === 0 && $event.preventDefault()">
+          Modelos
+        </button>
+
+        <ul class="dropdown-menu shadow-lg p-3 border-0 mt-2">
+          @for (model of models(); track model.id) {
+          <li>
+            <div class="form-check py-1">
+              <input class="form-check-input" type="radio" name="model" [id]="model.id"
+                (change)="onModelChange(model)" />
+              <label class="form-check-label fw-medium" [for]="model.id">
+                {{ model.name }}
+              </label>
+            </div>
+          </li>
+          } @empty {
+          <li class="text-muted small px-2">Selecciona una marca primero</li>
+          }
+        </ul>
+      </div>
+
+      @if (selectedBrand()) {
+      <div
+        class="d-flex align-items-center gap-2 px-3 py-2 bg-dark text-white rounded-pill shadow-sm animate__animated animate__fadeIn">
+        <span class="small">
+          <span class="opacity-75 text-uppercase fw-bold" style="font-size: 0.7rem;">Marca:</span>
+          {{ selectedBrand()!.name }}
+
+          @if(selectedModel()){
+          <span class="mx-2 text-secondary">|</span>
+          <span class="opacity-75 text-uppercase fw-bold" style="font-size: 0.7rem;">Modelo:</span>
+          {{ selectedModel()!.name}}
+          }
+        </span>
+        <button type="button"
+          class="btn btn-sm btn-light rounded-circle p-0 d-flex align-items-center justify-content-center"
+          style="width: 20px; height: 20px; font-size: 10px;" (click)="clearBrandChange()">
+          ✕
+        </button>
+      </div>
+      }
+
+    </section>
+  </div>
+</nav>
