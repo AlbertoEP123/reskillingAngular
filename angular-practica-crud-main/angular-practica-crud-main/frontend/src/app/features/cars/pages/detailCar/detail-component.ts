@@ -4,24 +4,25 @@ import { CarsService } from '../../../../core/services/cars.service';
 import { Car } from '../../../../shared/models/car-model';
 import { CommonModule } from '@angular/common';
 import { CarDetailDto, CreateCarDto } from '../../../../core/dto/createCarDto';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../../core/services/toast.service';
 import { LoginAuthService } from '../../../../core/services/login.auth.service';
-
 import { CarDocumentUpload } from '../../components/car-document-upload/car-document-upload';
+import { CarFormComponent } from "../../components/car-form-component/car-form-component";
+import { ErrorMessages } from '../../../../core/utils/error-messages';
+
 @Component({
   selector: 'app-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, CarDocumentUpload],
+  imports: [CommonModule, RouterLink, CarDocumentUpload, CarFormComponent],
   templateUrl: './detail-component.html',
 })
+
 export class DetailComponent {
 
   car = signal<Car | null>(null);
   modalOpen = signal(false);
   modalOpenFormUpload = signal(false);
-  modalConfirmaOpen = signal(false);
-  formErrors = signal<string[]>([]);
+  modalConfirmDeleteFileOpen = signal(false);
   document = signal<any | null>(null);
   carId!: string;
   isAdmin = signal(false);
@@ -55,7 +56,7 @@ export class DetailComponent {
     private route: ActivatedRoute,
     private carsService: CarsService,
     private loginService: LoginAuthService,
-    private toastService: ToastService
+    private toastService: ToastService,
   ) {
     this.carId = this.route.snapshot.paramMap.get('id')!;
     this.loadCar();
@@ -63,6 +64,24 @@ export class DetailComponent {
       this.loadDocument();
 
     }
+  }
+  openModal(): void {
+    this.modalOpen.set(true);
+  }
+  closeModal(): void {
+    this.modalOpen.set(false);
+  }
+  abrirFormUpload(): void {
+    this.modalOpenFormUpload.set(true);
+  }
+  cerrarFormUpload(): void {
+    this.modalOpenFormUpload.set(false);
+  }
+  closeModalDelete() {
+    this.modalConfirmDeleteFileOpen.set(false);
+  }
+  openModalDelete() {
+    this.modalConfirmDeleteFileOpen.set(true);
   }
   ngOnInit(): void {
     this.carId = this.route.snapshot.paramMap.get('id')!;
@@ -101,19 +120,7 @@ export class DetailComponent {
       window.URL.revokeObjectURL(url);
     });
   }
-  openModal(): void {
-    this.formErrors.set([]);
-    this.modalOpen.set(true);
-  }
-  closeModal(): void {
-    this.modalOpen.set(false);
-  }
-  abrirFormUpload(): void {
-    this.modalOpenFormUpload.set(true);
-  }
-  cerrarFormUpload(): void {
-    this.modalOpenFormUpload.set(false);
-  }
+
 
   loadDocument(): void {
     this.carsService.downloadDocument(this.carId).subscribe({
@@ -122,24 +129,23 @@ export class DetailComponent {
         this.toastService.success('Documento cargado con éxito');
       },
       error: err => {
-        this.toastService.error('No se pudo cargar el documento. Inténtalo de nuevo más tarde.');
+        const message = ErrorMessages.getMessage(err);
+        this.toastService.error(message);
       }
     });
   }
-  closeModalConfirma() {
-    this.modalConfirmaOpen.set(false);
-  }
-  openModalConfirma() {
-    this.modalConfirmaOpen.set(true);
-  }
+
   deleteDocument(): void {
     this.carsService.deleteFile(this.carId).subscribe({
       next: () => {
         this.toastService.success('Documento eliminado con éxito');
+        this.modalConfirmDeleteFileOpen.set(false)
         this.document.set(null);
       },
       error: err => {
-        this.toastService.error('No se pudo eliminar el documento.');
+
+        const message = ErrorMessages.getMessage(err);
+        this.toastService.error(message);
       }
     });
   }
@@ -158,21 +164,13 @@ export class DetailComponent {
     this.carsService.updateCar(this.carId, payload).subscribe({
       next: () => {
         this.loadCar();
-        this.toastService.success('Caoche actualizado con éxito');
-        this.formErrors.set([]);
+        this.toastService.success('Coche actualizado con éxito');
         this.closeModal();
       },
       error: err => {
-        this.formErrors.set(this.extractErrors(err));
-        this.toastService.error('Error al actualizar el coche. Revisa los errores e inténtalo de nuevo.' + err.message);
+        const message = ErrorMessages.getMessage(err);
+        this.toastService.error(message);
       }
     });
-  }
-
-  private extractErrors(err: HttpErrorResponse): string[] {
-    if (!err?.error?.message) return ['Error inesperado'];
-    return Array.isArray(err.error.message)
-      ? err.error.message
-      : [err.error.message];
   }
 }

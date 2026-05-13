@@ -14,7 +14,7 @@ import { CarFormComponent } from '../../components/car-form-component/car-form-c
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterModule, CarFormComponent],
+  imports: [RouterModule],
   templateUrl: './home-component.html',
   styleUrls: ['./home-component.css']
 })
@@ -27,11 +27,12 @@ export class Home {
   currentPage = signal(1);
   pageSize = 10;
   totalPages = signal(1);
-  Array: any;
   email?: string;
   password?: string;
   isAdmin = signal(false);
   totalItems = signal(0);
+  showDeleteModal = false;
+  selectedCardId: string | null = null;
 
   constructor(
 
@@ -42,7 +43,7 @@ export class Home {
     private lgnService: LoginAuthService,
 
   ) { }
-  
+
   openModal(): void {
     this.modalOpen.set(true);
   }
@@ -50,25 +51,36 @@ export class Home {
   closeModal(): void {
     this.modalOpen.set(false);
   }
-  ngOnInit() {
-    this.lgnService.getMe().subscribe({
-      next: (user: User) => {
-        this.isAdmin.set(user.role === 'ADMIN');
-        this.initLoad();
 
-        console.log('User info:', user);
-      },
-      error: () => {
-        this.router.navigate(['/login']);
-      }
-    });
+  openDeleteModal(carId: string) {
+    this.selectedCardId = carId;
+    this.showDeleteModal = true;
   }
-  usedCombinations = computed(() =>
-    this.cars().map(car => `${car.brand.id}-${car.model.id}`)
-  );
-  isModelUsedFn = (brandId: string, modelId: string): boolean => {
-    return this.usedCombinations().includes(`${brandId}-${modelId}`);
-  };
+
+  closeDeleteModal() {
+    this.showDeleteModal = false;
+    this.selectedCardId = null;
+  }
+
+    ngOnInit() {
+      this.lgnService.getMe().subscribe({
+        next: (user: User) => {
+          this.isAdmin.set(user.role === 'ADMIN');
+          this.initLoad();
+
+          console.log('User info:', user);
+        },
+        error: () => {
+          this.router.navigate(['/login']);
+        }
+      });
+    }
+    usedCombinations = computed(() =>
+      this.cars().map(car => `${car.brand.id}-${car.model.id}`)
+    );
+    isModelUsedFn = (brandId: string, modelId: string): boolean => {
+      return this.usedCombinations().includes(`${brandId}-${modelId}`);
+    };
 
   private initLoad(): void {
     this.route.queryParams
@@ -112,18 +124,24 @@ export class Home {
         error: () => this.loading.set(false)
       });
   }
-  deleteCar(carId: string): void {
-    this.carsService.deleteCar(carId).subscribe({
-      next: () => {
-        this.cars.update(cars => cars.filter(car => car.id !== carId));
-        this.toast.success('Car deleted' + this.cars.name);
-      },
-      error: (err: HttpErrorResponse) => {
-        const message = ErrorMessages.getMessage(err);
-        this.toast.error(message);
-      }
-    });
-  }
+  confirmDelete() {
+  if (!this.selectedCardId) return;
+
+  this.carsService.deleteCar(this.selectedCardId).subscribe({
+    next: () => {
+      this.cars.update(cars =>
+        cars.filter(c => c.id !== this.selectedCardId)
+      );
+
+      this.toast.success('Car deleted');
+      this.closeDeleteModal();
+    },
+    error: err => {
+      const message = ErrorMessages.getMessage(err);
+      this.toast.error(message);
+    }
+  });
+}
 
   loadPage(page: number): void {
     if (page === this.currentPage()) return;

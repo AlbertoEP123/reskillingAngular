@@ -25,7 +25,7 @@
 
     @for (car of cars(); track car.id) {
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-      <div class="card h-100 shadow-sm car-card">
+      <div class="card h-70 shadow-sm car-card">
 
         <img [src]="'http://localhost:3000' + car.imageUrl" class="card-img-top" [alt]="car.brand.name" />
 
@@ -40,21 +40,58 @@
         </div>
 
         <div class="card-footer text-center">
-          <button class="btn btn-outline-primary rounded-pill w-75" [routerLink]="['/car', car.id]">
-            Ver detalles
-          </button>
-          @if (isAdmin()) {
-          <button class="btn btn-outline-primary rounded-pill w-75 mt-4" (click)="deleteCar(car.id)">
-            Eliminar coche
-          </button>
-          }
 
+  <button class="btn btn-outline-primary rounded-pill w-75" [routerLink]="['/car', car.id]">
+    Ver detalles
+  </button>
 
-        </div>
+  @if (isAdmin()) {
+
+    <button class="btn btn-outline-danger rounded-pill w-75 mt-2"
+            (click)="openDeleteModal(car.id)">
+      Eliminar
+    </button>
+
+  }
+
+</div>
 
       </div>
     </div>
     }
+    
+    @if (showDeleteModal) {
+    <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+
+          <div class="modal-header">
+            <h5 class="modal-title">Confirmar eliminación</h5>
+            <button type="button" class="btn-close" (click)="closeDeleteModal()"></button>
+          </div>
+
+          <div class="modal-body">
+            <p>¿Seguro que quieres eliminar este coche?</p>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="closeDeleteModal()">
+              Cancelar
+            </button>
+
+            <button class="btn btn-outline-danger rounded-pill w-75 mt-2" (click)="confirmDelete()">
+              Eliminar
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+    }
+
+    
 
   </div>
 </section>
@@ -69,13 +106,6 @@
         <button class="btn-close" (click)="closeModal()"></button>
       </div>
 
-
-      <div class="modal-body">
-        <app-car-form [saving]="saving()" (submitForm)="save($event)" isModelUsedFn]="isModelUsedFn">
-        </app-car-form>
-
-      </div>
-
     </div>
   </div>
 </div>
@@ -83,12 +113,9 @@
 <div class="modal-backdrop fade show"></div>
 }
 <footer class="sticky-bot">
-  <nav class="navbar fixed-bottom bg-dark bg-opacity-50 d-flex flex-column align-items-center py-2">
+  <nav class="navbar fixed-bottom bg-dark bg-opacity-50 d-flex flex-row justify-content-center py-1">
 
-    <div class="text-light mb-1">
-      Página {{ currentPage() }} de {{ totalPages() }}
-      ({{ cars().length }}/{{ totalItems() }} coches)
-    </div>
+
 
     <div class="d-flex gap-2">
       @for (page of [].constructor(totalPages()); track $index) {
@@ -97,6 +124,10 @@
         {{ $index + 1 }}
       </button>
       }
+    </div>
+    <div class="text-light m-1">
+      Página {{ currentPage() }} de {{ totalPages() }}
+      ({{ cars().length }}/{{ totalItems() }} coches)
     </div>
 
   </nav>

@@ -20,7 +20,18 @@ export class NavBarComponent {
   selectedBrand = signal<{ id: string; name: string } | null>(null);
   selectedModel = signal<{ id: string; name: string } | null>(null);
   models = signal<BrandResponse[]>([]);
-
+  brands = [
+    { id: 'brand-1', name: 'Toyota' },
+    { id: 'brand-2', name: 'Ford' },
+    { id: 'brand-3', name: 'Honda' },
+    { id: 'brand-4', name: 'BMW' },
+    { id: 'brand-5', name: 'Mercedes-Benz' },
+    { id: 'brand-6', name: 'Chevrolet' },
+    { id: 'brand-7', name: 'Nissan' },
+    { id: 'brand-8', name: 'Audi' },
+    { id: 'brand-9', name: 'Hyundai' },
+    { id: 'brand-10', name: 'Kia' }
+  ];
 
   constructor(
     private router: Router,
@@ -65,13 +76,13 @@ export class NavBarComponent {
       queryParams: { brandId: null, modelId: null }
     });
   }
- logOut() {
-  this.lgnService.logout().subscribe({
-    next: () => {
-      this.router.navigate(['/login'],);
-    },
-    error: () => console.log('Logout failed')
-  });
-}
+  logOut() {
+    this.lgnService.logout().subscribe({
+      next: () => {
+        this.router.navigate(['/login'],);
+      },
+      error: () => console.log('Logout failed')
+    });
+  }
 
 }
